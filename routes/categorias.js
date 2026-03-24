@@ -37,38 +37,46 @@ const supabase = require('../data/supabase');
 // Resposta esperada:
 //   [ { "id": 1, "nome": "Combinados" }, { "id": 2, "nome": "Temakis" }, ... ]
 router.get('/', async (req, res, next) => {
-    try{
-        const { data, error } = await supabase 
-        .from('categorias')
-        .select('*')
-        .order('id', {ascending: true});
-        if (error){
-        throw error;
-    }
-    res.json(data);
-    }catch (err) {
+    try {
+        const { data, error } = await supabase
+            .from('categorias')
+            .select('*')
+            .order('id', { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+        res.json(data);
+    } catch (err) {
         next(err);
     }
-
-    // db.categorias é o array de categorias do nosso banco em memória.
-    // res.json() converte o array para JSON e envia como resposta.
 });
 
+// ─── [POST] /api/categorias ───────────────────────────────────
+// Cria uma nova categoria no cardápio.
+//
+// Teste no Thunder Client:
+//   Método: POST
+//   URL: http://localhost:3000/api/categorias
+//   Body (JSON): { "nome": "Sobremesas" }
+//
+// Resposta esperada (status 201 Created):
+//   { "id": 4, "nome": "Sobremesas" }
 router.post('/', async (req, res, next) => {
-    try{
-        const { data, error } = await supabase 
-        .from('categorias')
-        .insert([{nome: req.body.nome}])
-        .select();
+    try {
+        const { data, error } = await supabase
+            .from('categorias')
+            .insert([{nome: req.body.nome}])
+            .select();
+
         if (error) throw error;
-        
+
         res.status(201).json(data[0]);
-    }catch (err) {
+    } catch (err) {
         next(err);
     }
-
-    // db.categorias é o array de categorias do nosso banco em memória.
-    // res.json() converte o array para JSON e envia como resposta.
 });
 
+// ─── Exportação do Router ─────────────────────────────────────
+// Exportamos o router para ser usado no server.js
 module.exports = router;
